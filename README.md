@@ -108,13 +108,13 @@ Current scenario categories include:
 | Backend | Node.js, Express |
 | Terminal | xterm.js, WebSocket, node-pty |
 | Sandbox | Docker, Bash, Git |
-| Deployment | Oracle Cloud Infrastructure, Ubuntu, Docker Compose, Caddy |
+| Deployment | Oracle Cloud Infrastructure, Ubuntu, Docker Compose, Caddy, GitHub Actions |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22+
 - npm
 - Git
 - Docker Desktop or Docker Engine
@@ -207,6 +207,40 @@ Caddy routes frontend requests to the Next.js application and API/WebSocket traf
 - Restrict access to the Docker socket and backend services.
 - Sessions are currently stored in memory and are lost when the API restarts.
 
+### CI/CD Pipeline
+
+The project uses **GitHub Actions** for automated testing and production deployment.
+
+**Continuous Integration (CI)**
+
+CI runs on pushes to `main` and pull requests targeting `main`.
+
+The pipeline includes:
+
+- Scenario structure validation.
+- Scenario setup tests.
+- API syntax checks and automated tests.
+- Frontend linting and tests.
+- Production frontend build.
+
+**Continuous Deployment (CD)**
+
+Production deployment is triggered after successful CI on `main`.
+
+The deployment workflow:
+
+1. Checks that CI completed successfully.
+2. Requests approval through the GitHub `production` environment.
+3. Connects to the OCI VM using SSH with host-key verification.
+4. Identifies changed components and rebuilds affected services.
+5. Deploys using Docker Compose.
+6. Checks API and frontend health.
+7. Attempts rollback to the previous commit if deployment fails.
+
+The `main` branch is protected by repository rules requiring pull requests and successful CI checks.
+
+Production deployment requires an explicit approval.
+
 ## Contributing
 
 Contributions are welcome!
@@ -214,6 +248,8 @@ Contributions are welcome!
 You can contribute new scenarios, fix bugs, improve documentation, or suggest enhancements.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions, scenario requirements, testing, and pull request guidelines.
+
+All contributions should be submitted through pull requests targeting `main`. GitHub Actions automatically runs the project's CI checks, and changes can be merged once the required checks pass.
 
 ## Security
 
