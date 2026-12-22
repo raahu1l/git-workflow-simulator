@@ -19,7 +19,8 @@ jobs:
     if: >
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main'
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
 
     runs-on: ubuntu-latest
     environment: production
@@ -28,15 +29,16 @@ jobs:
       - name: Prepare SSH
         env:
           SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
-          OCI_HOST: ${{ secrets.OCI_HOST }}
+          KNOWN_HOSTS: ${{ secrets.OCI_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
 
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-          ssh-keyscan -H "$OCI_HOST" >> ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/known_hosts
 
       - name: Deploy exact CI-tested commit
         env:
@@ -54,9 +56,13 @@ jobs:
 
           set -Eeuo pipefail
 
+          if [[ ! "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "ERROR: Invalid deployment commit SHA."
+            exit 1
+          fi
+
           cd /home/ubuntu/git-workflow-simulator
 
-          # Protect any manual changes on the production server.
           if [ -n "$(git status --porcelain)" ]; then
             echo "ERROR: Production repository has uncommitted changes."
             exit 1
@@ -69,7 +75,6 @@ jobs:
 
           git fetch origin main
 
-          # Never deploy an outdated CI run.
           LATEST_SHA=$(git rev-parse origin/main)
 
           if [ "$DEPLOY_SHA" != "$LATEST_SHA" ]; then
@@ -80,7 +85,6 @@ jobs:
 
           git cat-file -e "$DEPLOY_SHA^{commit}"
 
-          # Detect affected components.
           CHANGES=$(git diff --name-only "$PREVIOUS_SHA" "$DEPLOY_SHA")
 
           API_CHANGED=false
@@ -90,7 +94,7 @@ jobs:
           while IFS= read -r path; do
             case "$path" in
               apps/api/scenarios/*)
-                # Scenario files are mounted directly into the API.
+                # Scenarios are mounted directly into the API.
                 ;;
 
               apps/api/*)
@@ -116,11 +120,6 @@ jobs:
           echo "Web changed: $WEB_CHANGED"
           echo "Sandbox changed: $SANDBOX_CHANGED"
 
-          # Move production checkout to the tested commit.
-          git checkout main
-          git reset --hard "$DEPLOY_SHA"
-
-          # Prepare affected Compose services.
           SERVICES=()
 
           if [ "$API_CHANGED" = true ]; then
@@ -131,39 +130,58 @@ jobs:
             SERVICES+=(web)
           fi
 
-          # Roll back code and affected images if deployment fails.
-          rollback() {
-            echo "Deployment failed. Starting rollback..."
+          check_health() {
+            local api_ok=false
+            local web_ok=false
 
-            if ! git reset --hard "$PREVIOUS_SHA"; then
-              echo "ERROR: Could not restore previous Git commit."
-              return 1
-            fi
+            for attempt in $(seq 1 12); do
+              API_RESPONSE=$(curl --fail --silent \
+                https://gitworkflow.duckdns.org/api/health || true)
+
+              if echo "$API_RESPONSE" | grep -Eq \
+                '"status"[[:space:]]*:[[:space:]]*"OK"'; then
+                api_ok=true
+              fi
+
+              if curl --fail --silent --output /dev/null \
+                https://gitworkflow.duckdns.org/; then
+                web_ok=true
+              fi
+
+              if [ "$api_ok" = true ] && [ "$web_ok" = true ]; then
+                echo "API and frontend are healthy."
+                return 0
+              fi
+
+              echo "Health check attempt $attempt failed."
+              api_ok=false
+              web_ok=false
+              sleep 5
+            done
+
+            echo "ERROR: API or frontend health check failed."
+            return 1
+          }
+
+          rollback() {
+            echo "Deployment failed. Rolling back..."
+
+            git reset --hard "$PREVIOUS_SHA" || return 1
 
             if [ "$SANDBOX_CHANGED" = true ]; then
-              if ! docker build -t git-sandbox docker; then
-                echo "ERROR: Sandbox image rollback failed."
-                return 1
-              fi
+              docker build -t git-sandbox docker || return 1
             fi
 
             if [ "${#SERVICES[@]}" -gt 0 ]; then
-              if ! docker compose -f docker-compose.yml up -d --build "${SERVICES[@]}"; then
-                echo "ERROR: Application rollback failed."
-                return 1
-              fi
+              docker compose -f docker-compose.yml up -d --build \
+                "${SERVICES[@]}" || return 1
             fi
 
-            if ! curl --fail --silent --show-error \
-              https://gitworkflow.duckdns.org/api/health; then
-              echo "ERROR: Health check failed after rollback."
-              return 1
-            fi
-
-            echo "Rollback completed."
+            check_health
           }
 
-          # Rebuild sandbox image if required.
+          git reset --hard "$DEPLOY_SHA"
+
           if [ "$SANDBOX_CHANGED" = true ]; then
             if ! docker build -t git-sandbox docker; then
               rollback || echo "CRITICAL: Rollback incomplete."
@@ -171,33 +189,15 @@ jobs:
             fi
           fi
 
-          # Rebuild only affected application services.
           if [ "${#SERVICES[@]}" -gt 0 ]; then
-            if ! docker compose -f docker-compose.yml up -d --build "${SERVICES[@]}"; then
+            if ! docker compose -f docker-compose.yml up -d --build \
+              "${SERVICES[@]}"; then
               rollback || echo "CRITICAL: Rollback incomplete."
               exit 1
             fi
           fi
 
-          # Verify API health.
-          HEALTHY=false
-
-          for attempt in $(seq 1 12); do
-            RESPONSE=$(curl --fail --silent \
-              https://gitworkflow.duckdns.org/api/health || true)
-
-            if echo "$RESPONSE" | grep -Eq \
-              '"status"[[:space:]]*:[[:space:]]*"OK"'; then
-              HEALTHY=true
-              break
-            fi
-
-            echo "Health check attempt $attempt failed."
-            sleep 5
-          done
-
-          if [ "$HEALTHY" != true ]; then
-            echo "Deployment health verification failed."
+          if ! check_health; then
             rollback || echo "CRITICAL: Rollback incomplete."
             exit 1
           fi
