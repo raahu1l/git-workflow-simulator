@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   title: "Git Workflow Simulator",
   description:
     "Practice real Git workflows in isolated terminal scenarios.",
+  icons: {
+    icon: "/git-workflow-simulator-icon.png",
+  },
 };
 
 export default function RootLayout({
