@@ -1,7 +1,10 @@
+FROM docker:cli AS docker-cli
+
 FROM node:22-bookworm-slim
 
+COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
+
 RUN apt-get update && apt-get install -y \
-    docker.io \
     python3 \
     make \
     g++ \
