@@ -1,0 +1,209 @@
+
+name: Deploy to OCI
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Prepare SSH
+        env:
+          SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          ssh-keyscan -H "$OCI_HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy exact CI-tested commit
+        env:
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+          OCI_USER: ${{ secrets.OCI_USER }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          ssh -i ~/.ssh/deploy_key \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            "$OCI_USER@$OCI_HOST" \
+            "DEPLOY_SHA='$DEPLOY_SHA' bash -s" <<'REMOTE'
+
+          set -Eeuo pipefail
+
+          cd /home/ubuntu/git-workflow-simulator
+
+          # Protect any manual changes on the production server.
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "ERROR: Production repository has uncommitted changes."
+            exit 1
+          fi
+
+          PREVIOUS_SHA=$(git rev-parse HEAD)
+
+          echo "Previous commit: $PREVIOUS_SHA"
+          echo "Requested commit: $DEPLOY_SHA"
+
+          git fetch origin main
+
+          # Never deploy an outdated CI run.
+          LATEST_SHA=$(git rev-parse origin/main)
+
+          if [ "$DEPLOY_SHA" != "$LATEST_SHA" ]; then
+            echo "Skipping outdated deployment."
+            echo "Latest main commit: $LATEST_SHA"
+            exit 0
+          fi
+
+          git cat-file -e "$DEPLOY_SHA^{commit}"
+
+          # Detect affected components.
+          CHANGES=$(git diff --name-only "$PREVIOUS_SHA" "$DEPLOY_SHA")
+
+          API_CHANGED=false
+          WEB_CHANGED=false
+          SANDBOX_CHANGED=false
+
+          while IFS= read -r path; do
+            case "$path" in
+              apps/api/scenarios/*)
+                # Scenario files are mounted directly into the API.
+                ;;
+
+              apps/api/*)
+                API_CHANGED=true
+                ;;
+
+              apps/web/*)
+                WEB_CHANGED=true
+                ;;
+
+              docker/*)
+                SANDBOX_CHANGED=true
+                ;;
+
+              docker-compose.yml|package.json|package-lock.json|packages/*|.dockerignore)
+                API_CHANGED=true
+                WEB_CHANGED=true
+                ;;
+            esac
+          done <<< "$CHANGES"
+
+          echo "API changed: $API_CHANGED"
+          echo "Web changed: $WEB_CHANGED"
+          echo "Sandbox changed: $SANDBOX_CHANGED"
+
+          # Move production checkout to the tested commit.
+          git checkout main
+          git reset --hard "$DEPLOY_SHA"
+
+          # Prepare affected Compose services.
+          SERVICES=()
+
+          if [ "$API_CHANGED" = true ]; then
+            SERVICES+=(api)
+          fi
+
+          if [ "$WEB_CHANGED" = true ]; then
+            SERVICES+=(web)
+          fi
+
+          # Roll back code and affected images if deployment fails.
+          rollback() {
+            echo "Deployment failed. Starting rollback..."
+
+            if ! git reset --hard "$PREVIOUS_SHA"; then
+              echo "ERROR: Could not restore previous Git commit."
+              return 1
+            fi
+
+            if [ "$SANDBOX_CHANGED" = true ]; then
+              if ! docker build -t git-sandbox docker; then
+                echo "ERROR: Sandbox image rollback failed."
+                return 1
+              fi
+            fi
+
+            if [ "${#SERVICES[@]}" -gt 0 ]; then
+              if ! docker compose -f docker-compose.yml up -d --build "${SERVICES[@]}"; then
+                echo "ERROR: Application rollback failed."
+                return 1
+              fi
+            fi
+
+            if ! curl --fail --silent --show-error \
+              https://gitworkflow.duckdns.org/api/health; then
+              echo "ERROR: Health check failed after rollback."
+              return 1
+            fi
+
+            echo "Rollback completed."
+          }
+
+          # Rebuild sandbox image if required.
+          if [ "$SANDBOX_CHANGED" = true ]; then
+            if ! docker build -t git-sandbox docker; then
+              rollback || echo "CRITICAL: Rollback incomplete."
+              exit 1
+            fi
+          fi
+
+          # Rebuild only affected application services.
+          if [ "${#SERVICES[@]}" -gt 0 ]; then
+            if ! docker compose -f docker-compose.yml up -d --build "${SERVICES[@]}"; then
+              rollback || echo "CRITICAL: Rollback incomplete."
+              exit 1
+            fi
+          fi
+
+          # Verify API health.
+          HEALTHY=false
+
+          for attempt in $(seq 1 12); do
+            RESPONSE=$(curl --fail --silent \
+              https://gitworkflow.duckdns.org/api/health || true)
+
+            if echo "$RESPONSE" | grep -Eq \
+              '"status"[[:space:]]*:[[:space:]]*"OK"'; then
+              HEALTHY=true
+              break
+            fi
+
+            echo "Health check attempt $attempt failed."
+            sleep 5
+          done
+
+          if [ "$HEALTHY" != true ]; then
+            echo "Deployment health verification failed."
+            rollback || echo "CRITICAL: Rollback incomplete."
+            exit 1
+          fi
+
+          echo "Deployment successful: $DEPLOY_SHA"
+
+          docker compose -f docker-compose.yml ps
+
+          REMOTE
