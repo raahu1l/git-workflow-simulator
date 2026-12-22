@@ -11,6 +11,12 @@ const {
   runSetupScript,
 } = require("../services/docker.service");
 
+const createSingleFlight =
+  require("../services/single-flight");
+
+const runValidationSingleFlight =
+  createSingleFlight();
+
 /* =========================================
    VALIDATE SESSION
 ========================================= */
@@ -31,8 +37,21 @@ const validateSession = async (req, res) => {
       });
     }
 
-    const result = await validateScenario(
-      req.params.sessionId
+    if (req.sandbox.status === "resetting") {
+      return res.json({
+        success: false,
+        resetting: true,
+        message:
+          "Scenario is currently resetting.",
+      });
+    }
+
+    const result = await runValidationSingleFlight(
+      req.params.sessionId,
+      () =>
+        validateScenario(
+          req.params.sessionId
+        )
     );
 
     if (!result) {

@@ -16,6 +16,7 @@ import Terminal from "@/src/components/Terminal";
 import AlexTeammate from "@/src/components/alex/AlexTeammate";
 import SessionIntro from "@/src/components/SessionIntro";
 import { apiUrl } from "@/src/lib/api";
+import { startSequentialPolling } from "@/src/lib/sequential-poller.mjs";
 
 export default function SessionPage() {
   const params = useParams();
@@ -243,22 +244,19 @@ export default function SessionPage() {
     }
 
     let cancelled = false;
-    let interval = null;
 
-    const checkMilestones = async () => {
-      if (
-        cancelled ||
-        resetting
-      ) {
-        return;
-      }
-
-      try {
+    const stopPolling = startSequentialPolling({
+      intervalMs: 1000,
+      shouldContinue: () =>
+        !cancelled &&
+        !resetting,
+      poll: async (signal) => {
         const response = await fetch(
           `${apiUrl}/api/sessions/${sessionId}/validate`,
           {
             method: "POST",
             cache: "no-store",
+            signal,
             headers: {
               "x-session-token": accessToken || "",
             },
@@ -266,17 +264,34 @@ export default function SessionPage() {
         );
 
         if (!response.ok) {
-          return;
+          if (
+            response.status === 401 ||
+            response.status === 403 ||
+            response.status === 404 ||
+            response.status === 409
+          ) {
+            return { stopPolling: true };
+          }
+
+          return null;
         }
 
-        const data = await response.json();
+        return response.json();
+      },
+      onResult: (data) => {
+        if (
+          data?.stopPolling ||
+          data?.resetting
+        ) {
+          return false;
+        }
 
         if (
           cancelled ||
           resetting ||
           !data?.progress
         ) {
-          return;
+          return true;
         }
 
         const previousProgress =
@@ -292,7 +307,10 @@ export default function SessionPage() {
           previousProgressRef.current = {
             ...data.progress,
           };
-          return;
+          return !milestoneIds.every(
+            (milestoneId) =>
+              data.progress[milestoneId] === true
+          );
         }
 
         const newlyReached =
@@ -322,28 +340,23 @@ export default function SessionPage() {
             [newlyReached]: true,
           }));
         }
-      } catch (error) {
+        return !milestoneIds.every(
+          (milestoneId) =>
+            data.progress[milestoneId] === true
+        );
+      },
+      onError: () => {
         if (!cancelled) {
           console.warn(
             "Automatic milestone check unavailable."
           );
         }
-      }
-    };
-
-    checkMilestones();
-
-    interval = setInterval(
-      checkMilestones,
-      1000
-    );
+      },
+    });
 
     return () => {
       cancelled = true;
-
-      if (interval) {
-        clearInterval(interval);
-      }
+      stopPolling();
     };
   }, [
     sessionId,

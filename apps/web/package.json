@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test src/lib/sequential-poller.test.mjs"
   },
   "dependencies": {
     "next": "15.5.26",
