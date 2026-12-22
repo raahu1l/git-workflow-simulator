@@ -1,6 +1,6 @@
 {
   "id": "commit-history",
-  "title": "Write a Commit History That Makes Sense",
+  "title": "Track a Forgotten File",
   "difficulty": "Beginner",
   "category": "git-foundations",
   "description": "Three independent changes need to be made to a utility file. Keep each logical change in its own commit so the resulting history is easy to review and maintain.",
