@@ -1,0 +1,209 @@
+
+name: Deploy to OCI
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Prepare SSH
+        env:
+          SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.OCI_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+          chmod 600 ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy exact CI-tested commit
+        env:
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+          OCI_USER: ${{ secrets.OCI_USER }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          ssh -i ~/.ssh/deploy_key \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            "$OCI_USER@$OCI_HOST" \
+            "DEPLOY_SHA='$DEPLOY_SHA' bash -s" <<'REMOTE'
+
+          set -Eeuo pipefail
+
+          if [[ ! "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "ERROR: Invalid deployment commit SHA."
+            exit 1
+          fi
+
+          cd /home/ubuntu/git-workflow-simulator
+
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "ERROR: Production repository has uncommitted changes."
+            exit 1
+          fi
+
+          PREVIOUS_SHA=$(git rev-parse HEAD)
+
+          echo "Previous commit: $PREVIOUS_SHA"
+          echo "Requested commit: $DEPLOY_SHA"
+
+          git fetch origin main
+
+          LATEST_SHA=$(git rev-parse origin/main)
+
+          if [ "$DEPLOY_SHA" != "$LATEST_SHA" ]; then
+            echo "Skipping outdated deployment."
+            echo "Latest main commit: $LATEST_SHA"
+            exit 0
+          fi
+
+          git cat-file -e "$DEPLOY_SHA^{commit}"
+
+          CHANGES=$(git diff --name-only "$PREVIOUS_SHA" "$DEPLOY_SHA")
+
+          API_CHANGED=false
+          WEB_CHANGED=false
+          SANDBOX_CHANGED=false
+
+          while IFS= read -r path; do
+            case "$path" in
+              apps/api/scenarios/*)
+                # Scenarios are mounted directly into the API.
+                ;;
+
+              apps/api/*)
+                API_CHANGED=true
+                ;;
+
+              apps/web/*)
+                WEB_CHANGED=true
+                ;;
+
+              docker/*)
+                SANDBOX_CHANGED=true
+                ;;
+
+              docker-compose.yml|package.json|package-lock.json|packages/*|.dockerignore)
+                API_CHANGED=true
+                WEB_CHANGED=true
+                ;;
+            esac
+          done <<< "$CHANGES"
+
+          echo "API changed: $API_CHANGED"
+          echo "Web changed: $WEB_CHANGED"
+          echo "Sandbox changed: $SANDBOX_CHANGED"
+
+          SERVICES=()
+
+          if [ "$API_CHANGED" = true ]; then
+            SERVICES+=(api)
+          fi
+
+          if [ "$WEB_CHANGED" = true ]; then
+            SERVICES+=(web)
+          fi
+
+          check_health() {
+            local api_ok=false
+            local web_ok=false
+
+            for attempt in $(seq 1 12); do
+              API_RESPONSE=$(curl --fail --silent \
+                https://gitworkflow.duckdns.org/api/health || true)
+
+              if echo "$API_RESPONSE" | grep -Eq \
+                '"status"[[:space:]]*:[[:space:]]*"OK"'; then
+                api_ok=true
+              fi
+
+              if curl --fail --silent --output /dev/null \
+                https://gitworkflow.duckdns.org/; then
+                web_ok=true
+              fi
+
+              if [ "$api_ok" = true ] && [ "$web_ok" = true ]; then
+                echo "API and frontend are healthy."
+                return 0
+              fi
+
+              echo "Health check attempt $attempt failed."
+              api_ok=false
+              web_ok=false
+              sleep 5
+            done
+
+            echo "ERROR: API or frontend health check failed."
+            return 1
+          }
+
+          rollback() {
+            echo "Deployment failed. Rolling back..."
+
+            git reset --hard "$PREVIOUS_SHA" || return 1
+
+            if [ "$SANDBOX_CHANGED" = true ]; then
+              docker build -t git-sandbox docker || return 1
+            fi
+
+            if [ "${#SERVICES[@]}" -gt 0 ]; then
+              docker compose -f docker-compose.yml up -d --build \
+                "${SERVICES[@]}" || return 1
+            fi
+
+            check_health
+          }
+
+          git reset --hard "$DEPLOY_SHA"
+
+          if [ "$SANDBOX_CHANGED" = true ]; then
+            if ! docker build -t git-sandbox docker; then
+              rollback || echo "CRITICAL: Rollback incomplete."
+              exit 1
+            fi
+          fi
+
+          if [ "${#SERVICES[@]}" -gt 0 ]; then
+            if ! docker compose -f docker-compose.yml up -d --build \
+              "${SERVICES[@]}"; then
+              rollback || echo "CRITICAL: Rollback incomplete."
+              exit 1
+            fi
+          fi
+
+          if ! check_health; then
+            rollback || echo "CRITICAL: Rollback incomplete."
+            exit 1
+          fi
+
+          echo "Deployment successful: $DEPLOY_SHA"
+
+          docker compose -f docker-compose.yml ps
+
+          REMOTE
