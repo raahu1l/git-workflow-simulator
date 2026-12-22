@@ -1,184 +1,160 @@
-# Git Workflow Simulator
+ <div align="center">   <img src="docs/assets/logo.png" width="140" alt="Git Workflow Simulator Logo" />
 
-[![CI](https://github.com/raahu1l/git-workflow-simulator/actions/workflows/ci.yml/badge.svg)](https://github.com/raahu1l/git-workflow-simulator/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+  <h1>Git Workflow Simulator</h1>
 
-An open-source Git practice platform where learners perform real Git workflows in isolated terminal environments.
+  <p><strong>Learn Git by doing.</strong></p>
 
-**[🌐 Live Demo](YOUR_LIVE_DEMO_URL)** · **[📦 Repository](https://github.com/raahu1l/git-workflow-simulator)**
+  <p>     Practice real Git workflows inside isolated terminal environments.     Experiment, make mistakes, and build confidence through hands-on practice.   </p>
+
+<p>
+  <a href="https://gitworkflow.duckdns.org">
+    <img src="https://img.shields.io/badge/🚀_TRY_IT_LIVE-238636?style=for-the-badge" alt="Try It Live" />
+  </a>
+</p>
+
+  <p>     <img src="https://img.shields.io/github/actions/workflow/status/raahu1l/git-workflow-simulator/ci.yml?label=CI" alt="CI Status" />     <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License" />     <img src="https://img.shields.io/badge/Contributions-Welcome-brightgreen.svg" alt="Contributions Welcome" />   </p> </div>
 
 ---
 
 ## Overview
 
-Git Workflow Simulator helps learners build Git skills through hands-on practice instead of command memorization.
+Git Workflow Simulator helps learners build practical Git skills through hands-on exercises instead of command memorization.
 
-Learners choose a scenario, receive a prepared Git repository, work in a browser terminal, and validate the resulting repository state. Hints, objectives, and Alex reactions provide guidance during the exercise.
+Choose a scenario, work inside a prepared Git repository using a browser-based terminal, and check your solution. Objectives, hints, and Alex's reactions help guide you through each challenge.
 
-The frontend runs in the browser while the Node.js/Express API creates and controls Docker sandbox containers on the server. Learners using a hosted deployment do not need Docker installed locally.
+Each session runs in an isolated Docker sandbox managed by the backend. Learners using the hosted application do not need Docker installed locally.
 
----
+## Features
 
-## ✨ Features
+- **Interactive terminal:** Practise real Git commands directly in the browser.
+- **Isolated workspaces:** Each session gets its own Docker sandbox.
+- **Scenario library:** Explore exercises covering different Git concepts and workflows.
+- **Guided learning:** Follow objectives and use hints when needed.
+- **Alex:** Receive contextual milestone feedback and reactions.
+- **Solution validation:** Check actual repository state rather than matching individual commands.
+- **Extensible scenarios:** Add new exercises using a simple three-file structure.
 
-- 🖥️ Browser-based terminal using xterm.js, WebSocket, and node-pty
-- 🐳 Isolated Docker workspace for each session
-- 📚 Scenario browsing by learning path and difficulty
-- 💡 Objectives and hints during scenarios
-- 🤖 Alex milestone and result reactions
-- ✅ Repository-state validation instead of command matching
-- 🔄 Real Git workflows using actual Git repositories
-- 🧩 Self-contained scenario system for adding new exercises
+## Screenshots
 
----
+### Home
 
-## 📸 Screenshots
+![Git Workflow Simulator Home](docs/screenshots/home.webp)
 
-Add these screenshots after the hosted version is ready.
+### Explore Scenarios
 
-### 1. Home / Scenario Library
+![Git Workflow Simulator Scenarios](docs/screenshots/scenarios.webp)
 
-**Suggested file:** `docs/screenshots/home.png`
+### Interactive Workspace
 
-Show:
-- Hero section
-- Featured/recent scenarios
-- Learning paths
-- Main navigation
+![Git Workflow Simulator Workspace](docs/screenshots/workspace.webp)
 
-<!-- TODO: Add screenshot -->
-![Git Workflow Simulator home page](docs/screenshots/home.png)
+### Validation and Feedback
 
-### 2. Scenario Workspace / Browser Terminal
+![Git Workflow Simulator Validation](docs/screenshots/validation.webp)
 
-**Suggested file:** `docs/screenshots/scenario-workspace.png`
+## Architecture
 
-Show:
-- Scenario title/objective
-- What To Do section
-- Browser terminal
-- Hints/Alex panel if visible
-
-<!-- TODO: Add screenshot -->
-![Git Workflow Simulator scenario workspace](docs/screenshots/scenario-workspace.png)
-
-### 3. Successful Validation
-
-**Suggested file:** `docs/screenshots/validation-success.png`
-
-Show:
-- Completed scenario
-- Successful validation/result
-- Alex success reaction if visible
-
-<!-- TODO: Add screenshot -->
-![Git Workflow Simulator successful validation](docs/screenshots/validation-success.png)
-
-> Optional: Add `docs/screenshots/scenario-library.png` later if you want a dedicated screenshot of the scenario/category browsing experience.
-
----
-
-## 🏗️ Architecture
+The browser communicates with the Next.js frontend and Node.js API. The API manages Docker containers, starts scenario setup scripts, handles terminal sessions, and executes scenario validators.
 
 ```mermaid
 flowchart TD
-    Browser[User Browser]
-    Frontend[Next.js Frontend]
-    API[Node.js / Express API]
-    Scenario[Scenario Files]
-    Docker[Docker Engine]
-    Sandbox[Isolated Sandbox Container]
-    Setup[setup.sh]
-    Workspace[Git Workspace]
-    Validate[validate.js]
+    B[User Browser]
+    F[Next.js Frontend]
+    A[Node.js / Express API]
+    S[Scenario Files]
+    D[Docker Engine]
+    C[Isolated Sandbox Container]
+    SET[setup.sh]
+    W[Git Workspace]
+    V[validate.js]
 
-    Browser -->|HTTP + WebSocket| Frontend
-    Frontend --> API
+    B <-->|HTTP| F
+    B <-->|WebSocket| A
+    F <-->|API requests| A
 
-    API -->|loads| Scenario
-    API -->|creates and controls| Docker
+    A -->|Loads| S
+    A -->|Creates and controls| D
+    D -->|Creates| C
+    A -->|Runs setup through Docker| C
+    C --> SET
+    SET --> W
 
-    Docker -->|runs| Setup
-    Setup --> Workspace
-
-    Browser <-->|Terminal interaction| Sandbox
-    Docker --> Sandbox
-
-    API -->|runs for validation| Validate
-    Validate -->|progress + result| API
-    API -->|result| Browser
+    A <-->|Terminal I/O via PTY and docker exec| C
+    A -->|Runs validation in sandbox| V
+    V -->|Progress and result| A
+    A -->|Validation result| F
 ```
 
-The browser starts a session through the API. The API prepares an isolated Docker sandbox and runs the scenario setup. The learner then works in the browser terminal. When the solution is checked, `validate.js` evaluates the repository state and returns progress and the final result.
+## Scenario System
 
----
-
-## 🧩 Scenario System
-
-Every scenario is a self-contained folder with exactly three files:
+Each scenario is self-contained and contains three files:
 
 | File | Responsibility |
-| --- | --- |
+|---|---|
 | `scenario.json` | Metadata, objectives, hints, and Alex reactions |
-| `setup.sh` | Creates the learner's initial repository and Git state |
-| `validate.js` | Checks the resulting Git state and returns progress/result data |
+| `setup.sh` | Prepares the initial Git repository and workspace |
+| `validate.js` | Checks the resulting Git state and returns progress and results |
 
----
+## Learning Paths
 
-## 📚 Learning Paths
+Current scenario categories include:
 
-The repository currently contains scenarios across:
+- Git Foundations
+- Branching & Collaboration
+- History & Recovery
+- Advanced Git Workflows
 
-- **Git Foundations**
-- **Branching & Collaboration**
-- **History & Recovery**
-- **Advanced Git Workflows**
-
----
-
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technologies |
-| --- | --- |
+|---|---|
 | Frontend | Next.js, React, TypeScript, Tailwind CSS |
 | Backend | Node.js, Express |
 | Terminal | xterm.js, WebSocket, node-pty |
 | Sandbox | Docker, Bash, Git |
+| Deployment | Oracle Cloud Infrastructure, Ubuntu, Docker Compose, Caddy |
 
----
-
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
 - Node.js 20+
 - npm
+- Git
 - Docker Desktop or Docker Engine
 
-### Install
+### Installation
+
+Clone the repository and install dependencies:
 
 ```bash
+git clone https://github.com/raahu1l/git-workflow-simulator.git
+cd git-workflow-simulator
 npm ci
 docker build -t git-sandbox docker
 ```
 
-Create the environment files:
+### Environment Setup
 
-**Windows PowerShell**
+Create local environment files from the examples.
+
+**Windows PowerShell:**
 
 ```powershell
 Copy-Item apps\api\.env.example apps\api\.env
 Copy-Item apps\web\.env.example apps\web\.env.local
 ```
 
-**macOS / Linux**
+**macOS / Linux:**
 
 ```bash
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 ```
 
-### Run locally
+Configure the required environment variables using the example files.
+
+### Run Locally
 
 Start the API:
 
@@ -186,25 +162,19 @@ Start the API:
 npm run dev:api
 ```
 
-Start the web application in a separate terminal:
+In a separate terminal, start the frontend:
 
 ```bash
 npm run dev:web
 ```
 
-Then open:
+Open [http://localhost:3000](http://localhost:3000).
 
-```text
-http://localhost:3000
-```
+The API must have permission to communicate with Docker.
 
-The API needs permission to communicate with Docker. See the environment example files for the available configuration.
+## Testing
 
----
-
-## 🧪 Testing
-
-Run the project's available checks:
+Run the available project checks:
 
 ```bash
 npm run check:scenarios
@@ -214,71 +184,54 @@ npm run lint:web
 npm run build:web
 ```
 
-### What the checks cover
+These checks cover scenario structure, scenario setup scripts, API syntax, frontend linting, and production builds.
 
-- `check:scenarios` — checks required scenario files, metadata, IDs, and `validate.js` syntax.
-- `test:scenario-setups` — runs every `setup.sh` in a disposable Docker container.
-- `check:syntax` — checks API JavaScript syntax.
-- `lint:web` — runs frontend linting.
-- `build:web` — verifies the production frontend build.
+## Deployment
 
----
+Git Workflow Simulator is deployed on an **Oracle Cloud Infrastructure (OCI) Ubuntu VM**.
 
-## 🌐 Deployment
+The deployment uses:
 
-A hosted deployment follows this model:
+- Ubuntu as the server operating system.
+- Docker and Docker Compose to run the application services.
+- Separate frontend and API containers.
+- Docker-managed isolated learner sandboxes.
+- Caddy as the HTTPS reverse proxy.
+- DuckDNS for the public domain.
 
-```text
-User Browser
-     ↓
-Hosted Frontend
-     ↓
-Hosted Backend
-     ↓
-Docker Engine
-     ↓
-Isolated Scenario Containers
-```
+Caddy routes frontend requests to the Next.js application and API/WebSocket traffic to the backend. The backend communicates with Docker to create and manage learner environments.
 
-The backend requires Docker on the server to create isolated scenario environments. Learners do not need Docker when using a hosted deployment.
+**Live application:** [https://gitworkflow.duckdns.org](https://gitworkflow.duckdns.org)
 
-Configure:
+### Deployment Notes
 
-```text
-CORS_ORIGIN
-NEXT_PUBLIC_API_URL
-NEXT_PUBLIC_WS_URL
-```
+- Learners do not need Docker installed when using the hosted application.
+- The backend requires Docker access on the server.
+- HTTPS and WebSocket upgrades must be supported by the reverse proxy.
+- Restrict access to the Docker socket and backend services.
+- Sessions are currently stored in memory and are lost when the API restarts.
 
-Use HTTPS and a reverse proxy that supports WebSocket upgrades.
+## Contributing
 
-> **Current limitation:** Sessions are stored in memory and are lost when the API restarts.
+Contributions are welcome!
 
-> **Security:** Do not expose the Docker socket or the backend API directly to the public internet. See [SECURITY.md](SECURITY.md) for deployment security considerations.
+You can contribute new scenarios, fix bugs, improve documentation, or suggest enhancements.
 
----
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions, scenario requirements, testing, and pull request guidelines.
 
-## 🤝 Contributing
+## Security
 
-Contributions are welcome.
+For vulnerability reporting and security considerations, see [SECURITY.md](SECURITY.md).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for local development, scenario creation, testing, and pull request guidelines.
+## License
 
----
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
-## 🔐 Security
+## Author
 
-For security vulnerabilities and responsible disclosure instructions, see [SECURITY.md](SECURITY.md).
+**Rahul Walawalkar**
 
----
+- [GitHub](https://github.com/raahu1l)
 
-## 📄 License
+If you find Git Workflow Simulator useful, consider giving the repository a ⭐ on GitHub. It helps the project reach more learners and contributors.
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for the full license text.
-
----
-
-## 🔗 Links
-
-- 🌐 **Live Demo:** [YOUR_LIVE_DEMO_URL](YOUR_LIVE_DEMO_URL)
-- 🐛 **Issues:** [GitHub Issues](https://github.com/raahu1l/git-workflow-simulator/issues)

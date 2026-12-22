@@ -1,27 +1,60 @@
 # Contributing
 
-Thank you for helping improve Git Workflow Simulator. Scenario additions are the preferred contribution; documentation and focused bug fixes are welcome too.
+Thanks for your interest in contributing to **Git Workflow Simulator**! Contributions are welcome, especially new Git scenarios, bug fixes, and documentation improvements.
 
-## Before you start
+## 1. Set Up Locally
 
-Install Node.js 20+, npm, Git, and Docker. Fork and clone the repository, then run:
+### Requirements
+- Node.js 20+
+- npm
+- Git
+- Docker
+
+### Installation
+
+Fork and clone the repository, then run:
 
 ```bash
 npm ci
 docker build -t git-sandbox docker
 ```
 
-Create local environment files from `apps/api/.env.example` and `apps/web/.env.example`, then run the API and web app in separate terminals with `npm run dev:api` and `npm run dev:web`.
+Create local environment files using:
+- `apps/api/.env.example`
+- `apps/web/.env.example`
 
-## Add a scenario
+Start the API and web app in separate terminals:
 
-Create `apps/api/scenarios/<category>/<scenario-id>/` with exactly:
+```bash
+npm run dev:api
+npm run dev:web
+```
 
-1. `scenario.json`: metadata, `whatToDo`, hints, and Alex reactions.
-2. `setup.sh`: a repeatable script that creates the initial Git repository in `/workspace`.
-3. `validate.js`: a repeatable validator that reads Git state and returns `success`, `progress`, and `message`.
+## 2. Adding a Scenario
 
-Use a unique kebab-case ID and matching folder name. Match `whatToDo[].id` values with `alex.situations` keys. Do not write state into `/scenarios` or modify shared application architecture.
+Create a folder at:
+
+```text
+apps/api/scenarios/<category>/<scenario-id>/
+```
+
+Every scenario must contain exactly:
+
+| File | Purpose |
+|---|---|
+| `scenario.json` | Scenario metadata, tasks, hints, and Alex reactions |
+| `setup.sh` | Creates the initial Git workspace in `/workspace` |
+| `validate.js` | Checks Git state and returns `success`, `progress`, and `message` |
+
+**Requirements:**
+- Use a unique kebab-case scenario ID matching the folder name.
+- Match every `whatToDo[].id` with its corresponding `alex.situations` key.
+- Make `setup.sh` repeatable and ensure it initializes the intended starting state.
+- Make validation accurately check the learning objectives.
+- Do not store session state in `/scenarios` or modify shared application architecture unnecessarily.
+- Never include credentials, tokens, or private information.
+
+### Test Your Scenario
 
 Run:
 
@@ -30,17 +63,28 @@ npm run check:scenarios
 npm run test:scenario-setups
 ```
 
-The repository currently contains one legacy duplicate metadata ID. The checker reports it as a warning and the runtime uses the folder name to keep exposed IDs unique. New scenarios must not add duplicates.
+Also test the scenario in the sandbox to verify that the instructions, commands, and validation work correctly.
 
-## Code and documentation changes
+## 3. Code and Documentation
 
-- Keep changes focused and consistent with the existing architecture.
-- Do not commit `.env` files, credentials, build output, or `node_modules`.
-- Update documentation when behavior or setup changes.
-- Run the relevant checks before opening a pull request.
+- Keep changes focused and follow existing project conventions.
+- Do not commit `.env` files, credentials, `node_modules`, or build output.
+- Update documentation when necessary.
+- Run relevant checks before submitting.
 
-## Pull requests
+## 4. Submit a Pull Request
 
-Create a focused branch, explain the Git concept or bug being addressed, and include the checks you ran. For scenario changes, describe the intended learner workflow and the commands needed to complete it. Keep unrelated formatting or dependency changes out of the pull request.
+1. Create a focused branch.
+2. Commit your changes.
+3. Push your branch to your fork.
+4. Open a pull request against the main repository.
 
-Maintainers may request revisions for correctness, clarity, accessibility, or consistency with the scenario contract.
+Include a short explanation of what changed, why it is needed, and which checks you ran. For scenarios, describe the intended learner workflow.
+
+Maintainers may request changes before merging. Final merge decisions rest with the project maintainer.
+
+## 5. License
+
+Git Workflow Simulator is licensed under the [MIT License](LICENSE).
+
+You retain copyright ownership of your original contributions. By submitting a pull request, you agree to make your contribution available under the MIT License.

@@ -1,11 +1,27 @@
 # Code of Conduct
 
-## Our standard
+## Our Standard
 
-Contributors, maintainers, and users should communicate respectfully and constructively. Assume good intent, welcome different levels of Git experience, and focus feedback on the work rather than the person.
+We want Git Workflow Simulator to be a welcoming and respectful community for everyone.
 
-Unacceptable behavior includes harassment, discrimination, personal attacks, threats, publishing private information, spam, and deliberate disruption of project spaces or infrastructure.
+Contributors, maintainers, and users are expected to communicate respectfully and constructively. Welcome different levels of Git experience, assume good intent, and focus feedback on the work rather than the person.
 
-## Enforcement and reporting
+Unacceptable behavior includes:
 
-Maintainers may remove content, reject contributions, or restrict participation when conduct violates this standard. Report concerns privately through the maintainer's GitHub profile. Do not include passwords, tokens, or other secrets.
+- Harassment, discrimination, or personal attacks.
+- Threats or intimidation.
+- Publishing someone's private information without permission.
+- Spam or deliberate disruption of project spaces or infrastructure.
+- Any other conduct that makes participation unsafe or hostile.
+
+These standards apply to all project spaces, including GitHub issues, pull requests, discussions, and other community interactions.
+
+## Enforcement and Reporting
+
+Maintainers may remove inappropriate content, reject contributions, or restrict participation when conduct violates this standard.
+
+Report concerns privately through the project maintainer's GitHub profile. Please include relevant details so the concern can be reviewed.
+
+Do not include passwords, access tokens, or other sensitive information in reports.
+
+Maintainers are responsible for reviewing reports and deciding appropriate actions.

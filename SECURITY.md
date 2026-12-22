@@ -1,21 +1,24 @@
 # Security Policy
 
-## Supported versions
+## Supported Versions
 
-This project does not currently publish versioned releases. Security fixes are made against the latest default branch.
+Security fixes are made against the latest default branch.
 
-## Reporting a vulnerability
+## Reporting a Vulnerability
 
-Do not report sensitive vulnerabilities in a public issue. Use GitHub's private vulnerability reporting or Security Advisories for this repository if available. Otherwise, contact the maintainer privately through the GitHub profile.
+- **General bugs:** Report them through [GitHub Issues](../../issues).
+- **Security vulnerabilities:** Use GitHub's private vulnerability reporting or Security Advisories, if available. Otherwise, contact the maintainer privately through their GitHub profile.
 
-## What to include
+Please avoid posting sensitive vulnerability details publicly.
 
-Provide a description, affected component, reproduction steps, impact, and relevant logs or screenshots that do not contain secrets.
+## What to Include
+
+Provide a description, affected component, reproduction steps, potential impact, and relevant logs or screenshots without secrets.
 
 ## Response
 
-The maintainer will review the report, clarify details when needed, and coordinate a fix or mitigation before public disclosure where practical. No response time is guaranteed.
+The maintainer will review reports and coordinate fixes where practical. No fixed response time is guaranteed.
 
-## Deployment considerations
+## Deployment Security
 
-Learner commands run inside Docker containers. Container isolation is an important control but is not a perfect security boundary. Deployments should restrict Docker access, apply resource and network controls, use HTTPS, set `CORS_ORIGIN` to the exact web origin, and keep session URLs private. Scenario scripts are project-controlled code and should be reviewed before accepting contributions.
+Learner commands run inside Docker containers. Container isolation is not a perfect security boundary. Deployments should restrict Docker access, apply resource and network controls, use HTTPS, and review scenario scripts before accepting contributions.
