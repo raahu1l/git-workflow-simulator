@@ -48,10 +48,6 @@ Each session runs in an isolated Docker sandbox managed by the backend. Learners
 ### Validation and Feedback
 ![Git Workflow Simulator Validation](docs/screenshots/validation.png)
 
-### Validation and Feedback
-
-![Git Workflow Simulator Validation](docs/screenshots/validation.webp)
-
 ## Architecture
 
 The browser communicates with the Next.js frontend and Node.js API. The API manages Docker containers, starts scenario setup scripts, handles terminal sessions, and executes scenario validators.
