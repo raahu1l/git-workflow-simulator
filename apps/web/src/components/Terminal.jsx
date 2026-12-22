@@ -19,7 +19,9 @@ export default function Terminal({
     let terminal = null;
     let socket = null;
     let resizeObserver = null;
+    let resizeDebounceTimer = null;
     let dataDisposable = null;
+    let lastSentDimensions = null;
 
     let destroyed = false;
     let shuttingDown = false;
@@ -27,6 +29,13 @@ export default function Terminal({
     const init = async () => {
       const { Terminal: XTerm } =
         await import("xterm");
+
+      if (
+        destroyed ||
+        !terminalRef.current
+      ) {
+        return;
+      }
 
       const { FitAddon } =
         await import("xterm-addon-fit");
@@ -85,16 +94,6 @@ export default function Terminal({
         return;
       }
 
-      requestAnimationFrame(() => {
-        if (
-          !destroyed &&
-          !shuttingDown &&
-          terminal
-        ) {
-          terminal.focus();
-        }
-      });
-
       /* =========================================
          TERMINAL SIZE
       ========================================== */
@@ -114,15 +113,28 @@ export default function Terminal({
         try {
           fitAddon.fit();
 
+          const cols = terminal.cols;
+          const rows = terminal.rows;
+
+          if (
+            lastSentDimensions &&
+            lastSentDimensions.cols === cols &&
+            lastSentDimensions.rows === rows
+          ) {
+            return;
+          }
+
           socket.send(
             JSON.stringify({
               type: "resize",
               sessionId,
               token: accessToken,
-              cols: terminal.cols,
-              rows: terminal.rows,
+              cols,
+              rows,
             })
           );
+
+          lastSentDimensions = { cols, rows };
         } catch (error) {
           if (!shuttingDown) {
             console.error(
@@ -137,6 +149,18 @@ export default function Terminal({
          WEBSOCKET
       ========================================== */
 
+      if (
+        destroyed ||
+        shuttingDown ||
+        !terminalRef.current
+      ) {
+        terminal.dispose();
+        terminal = null;
+        return;
+      }
+
+      const socketStartedAt = performance.now();
+
       socket = new WebSocket(
         websocketUrl
       );
@@ -150,6 +174,12 @@ export default function Terminal({
         ) {
           return;
         }
+
+        console.info(
+          `Terminal WebSocket connected in ${Math.round(
+            performance.now() - socketStartedAt
+          )} ms`
+        );
 
         terminal?.writeln(
           "Connecting..."
@@ -270,6 +300,20 @@ export default function Terminal({
          RESIZE OBSERVER
       ========================================== */
 
+      const scheduleResize = () => {
+        if (resizeDebounceTimer !== null) {
+          clearTimeout(resizeDebounceTimer);
+        }
+
+        resizeDebounceTimer = setTimeout(() => {
+          resizeDebounceTimer = null;
+
+          requestAnimationFrame(() => {
+            fitTerminal();
+          });
+        }, 50);
+      };
+
       if (
         !destroyed &&
         terminalRef.current
@@ -283,9 +327,7 @@ export default function Terminal({
               return;
             }
 
-            requestAnimationFrame(() => {
-              fitTerminal();
-            });
+            scheduleResize();
           });
 
         resizeObserver.observe(
@@ -293,20 +335,6 @@ export default function Terminal({
         );
       }
 
-      /* =========================================
-         INITIAL FIT
-      ========================================== */
-
-      requestAnimationFrame(() => {
-        if (
-          !destroyed &&
-          !shuttingDown &&
-          terminal
-        ) {
-          fitTerminal();
-          terminal.focus();
-        }
-      });
     };
 
     init();
@@ -322,6 +350,11 @@ export default function Terminal({
       if (resizeObserver) {
         resizeObserver.disconnect();
         resizeObserver = null;
+      }
+
+      if (resizeDebounceTimer !== null) {
+        clearTimeout(resizeDebounceTimer);
+        resizeDebounceTimer = null;
       }
 
       if (dataDisposable) {
@@ -357,7 +390,9 @@ export default function Terminal({
 
           if (
             oldSocket.readyState ===
-            WebSocket.OPEN
+              WebSocket.OPEN ||
+            oldSocket.readyState ===
+              WebSocket.CONNECTING
           ) {
             oldSocket.close(
               1000,

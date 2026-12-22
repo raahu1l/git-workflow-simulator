@@ -9,8 +9,6 @@ git init -b main
 git config user.name "Student"
 git config user.email "student@example.com"
 
-apt-get update
-apt-get install -y nano
 git config core.editor nano
 
 mkdir -p src

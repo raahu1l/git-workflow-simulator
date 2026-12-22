@@ -6,10 +6,6 @@ echo "=== Starting rescuing-rebase setup ==="
 
 cd /workspace
 
-echo "=== Installing nano ==="
-apt-get update
-apt-get install -y nano
-
 echo "=== Removing previous Git metadata ==="
 rm -rf /workspace/.git
 

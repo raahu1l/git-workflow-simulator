@@ -760,13 +760,9 @@ export default function SessionPage() {
 
       </header>
 
-      {/* =====================================================
-          DESKTOP / TABLET
-      ====================================================== */}
+      <div className="flex h-[calc(100dvh-7rem)] min-h-0 flex-col sm:flex-row">
 
-      <div className="hidden h-[calc(100dvh-7rem)] min-h-0 sm:flex">
-
-        <aside className="flex w-[320px] shrink-0 flex-col border-r border-[#30363d] bg-[#0d1117]">
+        <aside className="hidden w-[320px] shrink-0 flex-col border-r border-[#30363d] bg-[#0d1117] sm:flex">
 
           {/* SCENARIO INFO */}
 
@@ -820,43 +816,7 @@ export default function SessionPage() {
 
         </aside>
 
-        {/* TERMINAL */}
-
-        <section className="min-w-0 flex-1 p-4 lg:p-5">
-
-          <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-[#30363d] bg-[#0b0f14]">
-
-            <div className="flex h-10 shrink-0 items-center gap-3 border-b border-[#30363d] bg-[#161b22] px-3">
-
-              <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#f85149]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#d29922]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#3fb950]" />
-              </div>
-
-              <span className="font-mono text-[10px] text-[#8b949e]">
-                terminal
-              </span>
-
-            </div>
-
-            {terminalContent}
-
-          </div>
-
-        </section>
-
-      </div>
-
-      {/* =====================================================
-          MOBILE
-      ====================================================== */}
-
-      <div className="flex h-[calc(100dvh-7rem)] min-h-0 flex-col sm:hidden">
-
-        {/* COLLAPSIBLE SCENARIO INFO */}
-
-        <section className="shrink-0 border-b border-[#30363d] bg-[#0d1117]">
+        <section className="shrink-0 border-b border-[#30363d] bg-[#0d1117] sm:hidden">
 
           <details className="group px-4 py-2.5">
 
@@ -908,22 +868,23 @@ export default function SessionPage() {
 
         </section>
 
-        {/* TERMINAL */}
+        <section className="min-h-0 flex-1 p-2.5 sm:min-w-0 sm:p-4 lg:p-5">
 
-        <section className="min-h-0 flex-1 p-2.5">
+          <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-[#30363d] bg-[#0b0f14] sm:rounded-xl">
 
-          <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-[#30363d] bg-[#0b0f14]">
+            <div className="flex h-8 shrink-0 items-center gap-2 border-b border-[#30363d] bg-[#161b22] px-2.5 sm:h-10 sm:gap-3 sm:px-3">
 
-            <div className="flex h-8 shrink-0 items-center gap-2 border-b border-[#30363d] bg-[#161b22] px-2.5">
-
-              <div className="flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-[#f85149]" />
-                <span className="h-2 w-2 rounded-full bg-[#d29922]" />
-                <span className="h-2 w-2 rounded-full bg-[#3fb950]" />
+              <div className="flex items-center gap-1 sm:gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#f85149] sm:h-2.5 sm:w-2.5" />
+                <span className="h-2 w-2 rounded-full bg-[#d29922] sm:h-2.5 sm:w-2.5" />
+                <span className="h-2 w-2 rounded-full bg-[#3fb950] sm:h-2.5 sm:w-2.5" />
               </div>
 
-              <span className="font-mono text-[9px] text-[#8b949e]">
+              <span className="font-mono text-[9px] text-[#8b949e] sm:hidden">
                 Terminal
+              </span>
+              <span className="hidden font-mono text-[10px] text-[#8b949e] sm:inline">
+                terminal
               </span>
 
             </div>
@@ -936,7 +897,7 @@ export default function SessionPage() {
 
         {/* COLLAPSIBLE ALEX */}
 
-        <section className="shrink-0 border-t border-[#30363d] bg-[#0d1117]">
+        <section className="shrink-0 border-t border-[#30363d] bg-[#0d1117] sm:hidden">
 
           <details className="group px-4 py-2">
 

@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 
 RUN apt-get update && \
-    apt-get install -y git bash
+    apt-get install -y git bash nano
 
 WORKDIR /workspace
 

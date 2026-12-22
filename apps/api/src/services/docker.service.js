@@ -1,3 +1,4 @@
+const path = require("path");
 const { execFile } = require("child_process");
 const pty = require("node-pty");
 const {
@@ -121,7 +122,8 @@ const executeCommands = async (
 
 const runSetupScript = async (
   containerId,
-  scenarioId
+  scenarioId,
+  operation = "setup"
 ) => {
   const scenarioDirectory =
     getScenarioDirectory(
@@ -152,10 +154,22 @@ const runSetupScript = async (
    * Reset, Retry, or Restart Scenario.
    */
 
-  await executeCommand(
-    containerId,
-    "find /workspace -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +"
-  );
+  const cleanupStartedAt = Date.now();
+  let cleanupSucceeded = false;
+
+  try {
+    await executeCommand(
+      containerId,
+      "find /workspace -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +"
+    );
+    cleanupSucceeded = true;
+  } finally {
+    console.log(
+      `Sandbox ${operation} workspace cleanup ${
+        cleanupSucceeded ? "completed" : "failed"
+      } in ${Date.now() - cleanupStartedAt}ms`
+    );
+  }
 
   /*
    * =========================================
@@ -204,10 +218,23 @@ const runSetupScript = async (
    * opaque scenario-specific text.
    */
 
-  return executeCommand(
-    containerId,
-    `bash /scenarios/${relativePath}/setup.sh`
-  );
+  const setupStartedAt = Date.now();
+  let setupSucceeded = false;
+
+  try {
+    const setupOutput = await executeCommand(
+      containerId,
+      `bash /scenarios/${relativePath}/setup.sh`
+    );
+    setupSucceeded = true;
+    return setupOutput;
+  } finally {
+    console.log(
+      `Sandbox ${operation} scenario setup ${
+        setupSucceeded ? "completed" : "failed"
+      } scenario=${scenarioId} in ${Date.now() - setupStartedAt}ms`
+    );
+  }
 };
 
 /* =========================================

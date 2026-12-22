@@ -107,7 +107,7 @@ const setupWebSocket = (server) => {
       }
 
       console.log(
-        `Learner command [${sessionId}]: ${cleanedCommand}`
+        `Learner command recorded [${sessionId}]`
       );
 
       recordSandboxAction(
@@ -238,6 +238,7 @@ const setupWebSocket = (server) => {
       }
 
       let newTerminal;
+      const ptyStartedAt = Date.now();
 
       try {
         newTerminal = startTerminal(
@@ -245,7 +246,7 @@ const setupWebSocket = (server) => {
         );
       } catch (error) {
         console.error(
-          "Failed to start terminal:",
+          `Failed to start terminal for session ${sessionId} after ${Date.now() - ptyStartedAt}ms:`,
           error
         );
 
@@ -258,6 +259,10 @@ const setupWebSocket = (server) => {
         return null;
       }
 
+      console.log(
+        `PTY created for session ${sessionId} in ${Date.now() - ptyStartedAt}ms`
+      );
+
       terminal = newTerminal;
       terminalSessionId = sessionId;
 
@@ -266,11 +271,24 @@ const setupWebSocket = (server) => {
        */
       commandBuffer = "";
 
+      const firstOutputStartedAt = Date.now();
+      let firstOutputLogged = false;
+
       /* =========================================
          PTY OUTPUT → WEBSOCKET
       ========================================== */
 
       newTerminal.onData((output) => {
+        if (
+          !firstOutputLogged &&
+          terminal === newTerminal
+        ) {
+          firstOutputLogged = true;
+          console.log(
+            `PTY first output for session ${sessionId} in ${Date.now() - firstOutputStartedAt}ms`
+          );
+        }
+
         if (
           shuttingDown ||
           terminal !== newTerminal ||
@@ -353,11 +371,6 @@ const setupWebSocket = (server) => {
       try {
         const rawMessage =
           message.toString();
-
-        console.log(
-          "WebSocket message:",
-          rawMessage
-        );
 
         const data =
           JSON.parse(rawMessage);

@@ -52,12 +52,17 @@ const startScenarioRunner = async (
    */
 
   (async () => {
+    const startupStartedAt = Date.now();
+
     try {
       /*
        * Create Docker container.
        */
+      const containerStartedAt = Date.now();
       const containerId =
         await createContainer();
+      const containerDurationMs =
+        Date.now() - containerStartedAt;
 
       /*
        * Session may have been deleted while
@@ -82,7 +87,8 @@ const startScenarioRunner = async (
        */
       const setupOutput = await runSetupScript(
         containerId,
-        scenario.id
+        scenario.id,
+        "startup"
       );
 
       /*
@@ -105,11 +111,11 @@ const startScenarioRunner = async (
       );
 
       console.log(
-        `Scenario ${sandbox.sessionId} started successfully`
+        `Scenario ${sandbox.sessionId} started successfully: container=${containerDurationMs}ms total=${Date.now() - startupStartedAt}ms`
       );
     } catch (error) {
       console.error(
-        `Failed to prepare scenario ${sandbox.sessionId}:`,
+        `Failed to prepare scenario ${sandbox.sessionId} after ${Date.now() - startupStartedAt}ms:`,
         error
       );
 

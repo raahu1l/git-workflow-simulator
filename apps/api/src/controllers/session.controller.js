@@ -84,6 +84,7 @@ const getSession = (req, res) => {
 const resetSession = async (req, res) => {
   const sessionId =
     req.params.sessionId;
+  const resetStartedAt = Date.now();
 
   try {
     const sandbox =
@@ -139,7 +140,8 @@ const resetSession = async (req, res) => {
     const setupOutput =
       await runSetupScript(
         sandbox.containerId,
-        sandbox.scenarioId
+        sandbox.scenarioId,
+        "reset"
       );
 
     /*
@@ -157,7 +159,7 @@ const resetSession = async (req, res) => {
         : "";
 
     console.log(
-      `Session ${sessionId} reset successfully`
+      `Session ${sessionId} reset successfully in ${Date.now() - resetStartedAt}ms`
     );
 
     res.json({
@@ -167,7 +169,7 @@ const resetSession = async (req, res) => {
     });
   } catch (error) {
     console.error(
-      "Reset failed:",
+      `Reset failed after ${Date.now() - resetStartedAt}ms:`,
       error
     );
 
