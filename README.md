@@ -37,16 +37,16 @@ Each session runs in an isolated Docker sandbox managed by the backend. Learners
 ## Screenshots
 
 ### Home
-
-![Git Workflow Simulator Home](docs/screenshots/home.webp)
+![Git Workflow Simulator Home](docs/screenshots/home.png)
 
 ### Explore Scenarios
-
-![Git Workflow Simulator Scenarios](docs/screenshots/scenarios.webp)
+![Git Workflow Simulator Scenarios](docs/screenshots/scenarios.png)
 
 ### Interactive Workspace
+![Git Workflow Simulator Workspace](docs/screenshots/workspace.png)
 
-![Git Workflow Simulator Workspace](docs/screenshots/workspace.webp)
+### Validation and Feedback
+![Git Workflow Simulator Validation](docs/screenshots/validation.png)
 
 ### Validation and Feedback
 
