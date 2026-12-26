@@ -61,15 +61,19 @@ for (const directory of scenarioDirectories) {
   }
 
   const containerId = container.stdout.trim();
+  const setupScript = fs
+    .readFileSync(path.join(directory, "setup.sh"), "utf8")
+    .replace(/\r\n/g, "\n");
   const setup = spawnSync(
     "docker",
     [
       "exec",
+      "-i",
       containerId,
       "bash",
-      `/scenarios/${relative}/setup.sh`,
+      "-s",
     ],
-    { encoding: "utf8" }
+    { encoding: "utf8", input: setupScript }
   );
 
   spawnSync("docker", ["rm", "-f", containerId], {
