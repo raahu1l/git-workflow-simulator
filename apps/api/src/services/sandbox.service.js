@@ -13,7 +13,8 @@ const {
 const createSandbox = (
   scenarioId,
   containerId = null,
-  status = "created"
+  status = "created",
+  analyticsDistinctId = ""
 ) => {
   const sessionId = crypto.randomUUID();
   const accessToken = crypto.randomBytes(32).toString("hex");
@@ -45,6 +46,14 @@ const createSandbox = (
      * most recent setup.sh run.
      */
     setupOutput: "",
+    analyticsDistinctId,
+    runNumber: 1,
+    analyticsRunId: crypto.randomUUID(),
+    runStartedAt: null,
+    runStartEventEmitted: false,
+    attemptCount: 0,
+    completedAt: null,
+    reportedErrorCategories: new Set(),
   };
 
   sessions[sessionId] = sandbox;
@@ -109,6 +118,60 @@ const recordSandboxAction = (
   return sandbox;
 };
 
+const incrementSandboxAttempt = (sessionId) => {
+  const sandbox = sessions[sessionId];
+
+  if (!sandbox) {
+    return null;
+  }
+
+  sandbox.attemptCount =
+    (Number.isInteger(sandbox.attemptCount)
+      ? sandbox.attemptCount
+      : 0) + 1;
+
+  return sandbox;
+};
+
+const startSandboxRun = (sessionId) => {
+  const sandbox = sessions[sessionId];
+
+  if (!sandbox || sandbox.runStartEventEmitted) {
+    return null;
+  }
+
+  sandbox.runStartedAt = Date.now();
+  sandbox.runStartEventEmitted = true;
+
+  return {
+    scenarioRunId: sandbox.analyticsRunId,
+    runNumber: sandbox.runNumber,
+  };
+};
+
+const completeSandboxRun = (sessionId) => {
+  const sandbox = sessions[sessionId];
+
+  if (
+    !sandbox ||
+    !sandbox.runStartEventEmitted ||
+    sandbox.completedAt !== null
+  ) {
+    return null;
+  }
+
+  sandbox.completedAt = Date.now();
+
+  return {
+    scenarioRunId: sandbox.analyticsRunId,
+    attemptCount: sandbox.attemptCount,
+    completionDurationMs: Math.max(
+      0,
+      sandbox.completedAt - sandbox.runStartedAt
+    ),
+  };
+};
+
 /* =========================================
    RESET SANDBOX
 ========================================= */
@@ -133,6 +196,14 @@ const resetSandbox = (sessionId) => {
    * until the new setup.sh run completes.
    */
   sandbox.setupOutput = "";
+
+  sandbox.runNumber += 1;
+  sandbox.analyticsRunId = crypto.randomUUID();
+  sandbox.runStartedAt = null;
+  sandbox.runStartEventEmitted = false;
+  sandbox.attemptCount = 0;
+  sandbox.completedAt = null;
+  sandbox.reportedErrorCategories = new Set();
 
   return sandbox;
 };
@@ -161,6 +232,9 @@ module.exports = {
   getSandbox,
   updateSandboxStatus,
   recordSandboxAction,
+  incrementSandboxAttempt,
+  startSandboxRun,
+  completeSandboxRun,
   resetSandbox,
   deleteSandbox,
   getAllSandboxes,

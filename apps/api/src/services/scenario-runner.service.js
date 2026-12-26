@@ -14,12 +14,21 @@ const {
   startScenario,
 } = require("./scenario.service");
 
+const {
+  emitScenarioStarted,
+} = require("./scenario-analytics.service");
+
+const {
+  captureSimulatorError,
+} = require("./analytics.service");
+
 /* =========================================
    START SCENARIO
 ========================================= */
 
 const startScenarioRunner = async (
-  scenarioId
+  scenarioId,
+  analyticsDistinctId = ""
 ) => {
   const scenario =
     startScenario(scenarioId);
@@ -42,7 +51,8 @@ const startScenarioRunner = async (
   const sandbox = createSandbox(
     scenario.id,
     null,
-    "starting"
+    "starting",
+    analyticsDistinctId
   );
 
   /*
@@ -110,6 +120,8 @@ const startScenarioRunner = async (
         "created"
       );
 
+      emitScenarioStarted(currentSandbox);
+
       console.log(
         `Scenario ${sandbox.sessionId} started successfully: container=${containerDurationMs}ms total=${Date.now() - startupStartedAt}ms`
       );
@@ -122,6 +134,11 @@ const startScenarioRunner = async (
       updateSandboxStatus(
         sandbox.sessionId,
         "failed"
+      );
+
+      captureSimulatorError(
+        getSandbox(sandbox.sessionId),
+        "docker"
       );
 
       const currentSandbox = getSandbox(

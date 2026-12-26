@@ -27,6 +27,11 @@ module.exports = {
     process.env.MAX_WEBSOCKET_MESSAGE_BYTES,
     64 * 1024
   ),
+  posthogProjectToken:
+    process.env.POSTHOG_PROJECT_TOKEN || "",
+  posthogHost:
+    process.env.POSTHOG_HOST ||
+    "https://us.i.posthog.com",
   scenariosPath: process.env.SCENARIOS_PATH || path.resolve(
   __dirname,
   "../scenarios"

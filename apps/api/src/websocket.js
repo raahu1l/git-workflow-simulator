@@ -12,7 +12,17 @@ const {
 
 const {
   recordSandboxAction,
+  incrementSandboxAttempt,
 } = require("./services/sandbox.service");
+
+const {
+  createSubmittedLineTracker,
+} = require("./services/command-analytics");
+
+const {
+  captureEvent,
+  captureSimulatorError,
+} = require("./services/analytics.service");
 
 const {
   maxWebSocketMessageBytes,
@@ -46,6 +56,35 @@ const setupWebSocket = (server) => {
      */
     let commandBuffer = "";
 
+    const trackSubmittedLine =
+      createSubmittedLineTracker((submittedLine) => {
+        const sandbox = incrementSandboxAttempt(
+          authorizedSessionId
+        );
+
+        if (!sandbox?.analyticsDistinctId) {
+          return;
+        }
+
+        const commandCategory =
+          /^git(?:\s|$)/i.test(submittedLine) &&
+          !/[|;&<>]/.test(submittedLine)
+            ? "git"
+            : "other";
+
+        void captureEvent(
+          "command_executed",
+          sandbox.analyticsDistinctId,
+          {
+            scenario_id: sandbox.scenarioId,
+            scenario_run_id: sandbox.analyticsRunId,
+            run_number: sandbox.runNumber,
+            attempt_count: sandbox.attemptCount,
+            command_category: commandCategory,
+          }
+        );
+      });
+
     ws.send(
       JSON.stringify({
         type: "info",
@@ -66,6 +105,10 @@ const setupWebSocket = (server) => {
         try {
           ws.send(JSON.stringify(message));
         } catch (error) {
+          captureSimulatorError(
+            getSandbox(authorizedSessionId),
+            "websocket"
+          );
           console.error(
             "WebSocket send error:",
             error
@@ -245,6 +288,10 @@ const setupWebSocket = (server) => {
           sandbox.containerId
         );
       } catch (error) {
+        captureSimulatorError(
+          getSandbox(sessionId),
+          "terminal"
+        );
         console.error(
           `Failed to start terminal for session ${sessionId} after ${Date.now() - ptyStartedAt}ms:`,
           error
@@ -305,6 +352,10 @@ const setupWebSocket = (server) => {
             })
           );
         } catch (error) {
+          captureSimulatorError(
+            getSandbox(sessionId),
+            "websocket"
+          );
           console.error(
             "PTY output send error:",
             error
@@ -443,6 +494,8 @@ const setupWebSocket = (server) => {
 
           const input = data.data;
 
+          trackSubmittedLine(input);
+
           /*
            * Ctrl+C:
            * cancel the current command buffer.
@@ -500,6 +553,10 @@ const setupWebSocket = (server) => {
           try {
             pty.write(input);
           } catch (error) {
+            captureSimulatorError(
+              getSandbox(data.sessionId),
+              "terminal"
+            );
             if (!shuttingDown) {
               console.error(
                 "PTY write error:",
@@ -618,6 +675,10 @@ const setupWebSocket = (server) => {
     ========================================== */
 
     ws.on("error", (error) => {
+      captureSimulatorError(
+        getSandbox(authorizedSessionId),
+        "websocket"
+      );
       console.error(
         "WebSocket error:",
         error.message

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { apiUrl } from "@/src/lib/api";
+import { getAnalyticsDistinctId } from "@/src/lib/analytics";
 
 const categoryNames = {
   "git-foundations": "Git Foundations",
@@ -20,6 +21,10 @@ export default function MobileScenarioRow({ scenario }) {
         `${apiUrl}/api/scenarios/${scenario.id}/start`,
         {
           method: "POST",
+          headers: {
+            "x-posthog-distinct-id":
+              getAnalyticsDistinctId(),
+          },
         }
       );
 
