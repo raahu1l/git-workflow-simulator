@@ -1,0 +1,59 @@
+{
+  "id": "managing-work-in-progress",
+  "title": "Managing Work in Progress with Git Stash",
+  "category": "advanced-workflows",
+  "description": "Preserve unfinished work, switch branches, inspect saved stashes, and restore the correct changes.",
+  "estimatedTime": "8 min",
+  "objective": "Safely stash staged, unstaged, and untracked changes, switch to main and back, then restore the correct stash while keeping its saved entry.",
+  "whatToDo": [
+    {
+      "id": "saveWork",
+      "text": "Save all unfinished work, including staged, unstaged, and untracked changes, without committing."
+    },
+    {
+      "id": "switchBranches",
+      "text": "Switch to main and return to feature/checkout without losing your work."
+    },
+    {
+      "id": "inspectStash",
+      "text": "Inspect the stash list and identify the stash containing the checkout changes."
+    },
+    {
+      "id": "restoreWork",
+      "text": "Restore the correct stash and verify that the original staged, unstaged, and untracked changes are back."
+    }
+  ],
+  "hints": [
+    "The option that includes untracked files is important here. A normal git stash does not save them.",
+    "Use a descriptive stash message and inspect the stash list before restoring anything.",
+    "Applying a stash keeps its entry in the stash list; popping it removes the entry after a successful application."
+  ],
+  "alex": {
+    "intro": {
+      "emotion": "thinking",
+      "message": "Sarah needs you to check something on main, but your checkout work isn't ready to commit. Set it aside safely so you can pick up exactly where you left off."
+    },
+    "situations": {
+      "workStashed": {
+        "emotion": "talking",
+        "message": "Good. Your working directory is clean, and the unfinished checkout changes are safely saved. Now you can switch branches."
+      },
+      "returnedToFeature": {
+        "emotion": "happy",
+        "message": "You're back on the feature branch. Check the stash list carefully so you restore the checkout work, not the older saved work."
+      },
+      "workRestored": {
+        "emotion": "celebrating",
+        "message": "That's everything. Your staged, unstaged, and untracked changes are back, and the stash entry is still available."
+      }
+    },
+    "success": {
+      "emotion": "celebrating",
+      "message": "Thanks, that's all I needed to check. Go ahead and pick your work back up."
+    },
+    "failure": {
+      "emotion": "concerned",
+      "message": "The checkout work hasn't been safely restored yet. Make sure you saved the untracked file, returned to the feature branch, and restored the correct stash."
+    }
+  }
+}
