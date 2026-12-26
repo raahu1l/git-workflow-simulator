@@ -16,6 +16,7 @@ import Terminal from "@/src/components/Terminal";
 import AlexTeammate from "@/src/components/alex/AlexTeammate";
 import SessionIntro from "@/src/components/SessionIntro";
 import { apiUrl } from "@/src/lib/api";
+import { trackEvent } from "@/src/lib/analytics";
 import { startSequentialPolling } from "@/src/lib/sequential-poller.mjs";
 
 export default function SessionPage() {
@@ -540,6 +541,17 @@ export default function SessionPage() {
         ? null
         : index
     );
+
+    if (activeHint === index) {
+      return;
+    }
+
+    trackEvent("hint_requested", {
+      scenario_id: scenario?.id,
+      scenario_name:
+        scenario?.title || scenario?.name || scenario?.id,
+      difficulty: scenario?.difficulty,
+    });
   };
 
   /* =====================================================

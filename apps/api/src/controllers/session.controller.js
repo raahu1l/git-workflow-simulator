@@ -14,6 +14,15 @@ const {
 const createSingleFlight =
   require("../services/single-flight");
 
+const {
+  emitScenarioStarted,
+  emitScenarioCompleted,
+} = require("../services/scenario-analytics.service");
+
+const {
+  captureSimulatorError,
+} = require("../services/analytics.service");
+
 const runValidationSingleFlight =
   createSingleFlight();
 
@@ -46,6 +55,7 @@ const validateSession = async (req, res) => {
       });
     }
 
+    const validatingRunId = req.sandbox.analyticsRunId;
     const result = await runValidationSingleFlight(
       req.params.sessionId,
       () =>
@@ -60,8 +70,17 @@ const validateSession = async (req, res) => {
       });
     }
 
+    if (
+      result.success === true &&
+      req.sandbox.analyticsRunId === validatingRunId
+    ) {
+      emitScenarioCompleted(req.sandbox);
+    }
+
     res.json(result);
   } catch (error) {
+    captureSimulatorError(req.sandbox, "other");
+
     console.error(
       "Validation failed:",
       error
@@ -177,6 +196,8 @@ const resetSession = async (req, res) => {
         ? setupOutput
         : "";
 
+    emitScenarioStarted(sandbox);
+
     console.log(
       `Session ${sessionId} reset successfully in ${Date.now() - resetStartedAt}ms`
     );
@@ -198,6 +219,8 @@ const resetSession = async (req, res) => {
      */
     const sandbox =
       getSandbox(sessionId);
+
+    captureSimulatorError(sandbox, "docker");
 
     if (sandbox) {
       sandbox.status = sandbox.containerId

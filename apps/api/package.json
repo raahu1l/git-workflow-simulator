@@ -8,7 +8,7 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "check:syntax": "node --check src/index.js && node --check src/websocket.js",
-    "test": "node --test test/single-flight.test.js test/session-controller.test.js"
+    "test": "node --test test/single-flight.test.js test/session-controller.test.js test/analytics-runs.test.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
