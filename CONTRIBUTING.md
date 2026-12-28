@@ -35,7 +35,7 @@ npm run dev:web
 Create a folder at:
 
 ```text
-`apps/api/scenarios/<category>/<scenario-id>/`
+apps/api/scenarios/<category>/<scenario-id>/
 ```
 
 Every scenario must contain exactly:
