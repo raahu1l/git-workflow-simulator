@@ -24,6 +24,15 @@ Choose a scenario, work inside a prepared Git repository using a browser-based t
 
 Each session runs in an isolated Docker sandbox managed by the backend. Learners using the hosted application do not need Docker installed locally.
 
+## Demo Video
+
+### Track a Forgotten File
+
+Watch a walkthrough of a Git Workflow Simulator scenario, from discovering an untracked file to staging and committing it.
+
+
+https://github.com/user-attachments/assets/fa43cb58-5ff4-4c03-a75f-089e4389acde
+
 ## Features
 
 - **Interactive terminal:** Practise real Git commands directly in the browser.
@@ -54,33 +63,16 @@ The browser communicates with the Next.js frontend and Node.js API. The API mana
 
 ```mermaid
 flowchart TD
-    B[User Browser]
-    F[Next.js Frontend]
-    A[Node.js / Express API]
-    S[Scenario Files]
-    D[Docker Engine]
-    C[Isolated Sandbox Container]
-    SET[setup.sh]
-    W[Git Workspace]
-    V[validate.js]
-
-    B <-->|HTTP| F
-    B <-->|WebSocket| A
-    F <-->|API requests| A
-
-    A -->|Loads| S
-    A -->|Creates and controls| D
-    D -->|Creates| C
-    A -->|Runs setup through Docker| C
-    C --> SET
-    SET --> W
-
-    A <-->|Terminal I/O via PTY and docker exec| C
-    A -->|Runs validation in sandbox| V
-    V -->|Progress and result| A
-    A -->|Validation result| F
+    U[User Browser] --> F[Next.js Frontend]
+    F -->|HTTP / WebSocket| A[Express API]
+    A --> S[Scenario Files]
+    A --> D[Docker Engine]
+    D --> C[Sandbox Container]
+    C --> W[Git Workspace]
+    A --> V[Scenario Validator]
+    V --> A
+    A --> F
 ```
-
 ## Scenario System
 
 Each scenario is self-contained and contains three files:
