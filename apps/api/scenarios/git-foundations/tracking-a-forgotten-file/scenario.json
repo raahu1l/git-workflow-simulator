@@ -1,60 +1,60 @@
 {
-  "id": "commit-history",
+  "id": "tracking-a-forgotten-file",
   "title": "Track a Forgotten File",
   "difficulty": "Beginner",
   "category": "git-foundations",
-  "description": "Three independent changes need to be made to a utility file. Keep each logical change in its own commit so the resulting history is easy to review and maintain.",
-  "estimatedTime": "7 min",
-  "objective": "Create three separate commits in the correct order, with each commit containing only its corresponding logical change.",
+  "description": "A project notes file was created but never added to version control. Find the untracked file, stage it, and commit it so it becomes part of the repository history.",
+  "estimatedTime": "5 min",
+  "objective": "Find project-notes.txt in the working directory, add it to Git, and commit it without leaving any uncommitted or untracked changes.",
   "whatToDo": [
     {
-      "id": "bugFixCommit",
-      "text": "Fix the negative-quantity bug."
+      "id": "findForgottenFile",
+      "text": "Inspect the repository and identify the untracked project-notes.txt file."
     },
     {
-      "id": "helperCommit",
-      "text": "Add the is_even helper function."
+      "id": "stageFile",
+      "text": "Stage project-notes.txt so Git will include it in the next commit."
     },
     {
-      "id": "formattingCommit",
-      "text": "Clean up the name formatting."
+      "id": "createCommit",
+      "text": "Commit the file with a clear, meaningful commit message."
     },
     {
       "id": "cleanWorkingTree",
-      "text": "Keep each change separate and finish clean."
+      "text": "Finish with project-notes.txt committed and a clean working tree."
     }
   ],
   "hints": [
-    "Start by examining utils.py and identify the three independent changes that need to be made.",
-    "Treat each change as its own logical unit. Before committing, inspect what has changed so unrelated work does not get included.",
-    "The final history should make it easy to understand, review, or revert each change independently."
+    "Start with git status. Git reports files in the working directory that are not being tracked.",
+    "Use git add with the specific filename to stage the forgotten file. Check git status again before committing.",
+    "After committing, use git status and git log to confirm the file is included in the latest commit and the working tree is clean."
   ],
   "alex": {
     "intro": {
       "emotion": "talking",
-      "message": "Sarah wants this history to be easy to review. There are three separate changes waiting in utils.py, and each one should have a clear place in the history."
+      "message": "We found an old project notes file that never made it into version control. Check the repository, add the missing file, and make sure it is safely recorded in Git."
     },
     "situations": {
-      "bugFixCommit": {
+      "findForgottenFile": {
         "emotion": "happy",
-        "message": "Nice. The bug fix has its own commit."
+        "message": "There it is. Git can see the file, but it isn't tracking it yet."
       },
-      "helperCommit": {
+      "stageFile": {
         "emotion": "happy",
-        "message": "Good. The helper is separated cleanly from the bug fix."
+        "message": "Good. The notes file is staged and ready to be recorded."
       },
-      "formattingCommit": {
+      "createCommit": {
         "emotion": "celebrating",
-        "message": "Perfect. The formatting cleanup has its own boundary too."
+        "message": "Nice. The forgotten file is now part of the repository history."
       }
     },
     "success": {
       "emotion": "celebrating",
-      "message": "This is exactly the kind of history I like reviewing. Each change has its own boundary, the order makes sense, and the repository is clean."
+      "message": "Great catch. The notes file is committed, and the working tree is clean. It won't be forgotten the next time someone checks out this repository."
     },
     "failure": {
       "emotion": "concerned",
-      "message": "The history isn't quite right yet. Look at how the changes are grouped and make sure each logical change can stand on its own."
+      "message": "The file hasn't made it safely into the repository yet. Check its status, stage it, commit it, and verify the working tree is clean."
     }
   }
 }
