@@ -20,8 +20,7 @@ docker build -t git-sandbox docker
 ```
 
 Create local environment files using:
-- `apps/api/.env.example`
-- `apps/web/.env.example`
+- apps/api/scenarios/<category>/<scenario-id>/
 
 Start the API and web app in separate terminals:
 
