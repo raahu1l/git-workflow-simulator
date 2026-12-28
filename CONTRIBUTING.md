@@ -20,7 +20,8 @@ docker build -t git-sandbox docker
 ```
 
 Create local environment files using:
-- apps/api/scenarios/<category>/<scenario-id>/
+- `apps/api/.env.example`
+- `apps/web/.env.example`
 
 Start the API and web app in separate terminals:
 
@@ -34,7 +35,7 @@ npm run dev:web
 Create a folder at:
 
 ```text
-apps/api/scenarios/<category>/<scenario-id>/
+`apps/api/scenarios/<category>/<scenario-id>/`
 ```
 
 Every scenario must contain exactly:
