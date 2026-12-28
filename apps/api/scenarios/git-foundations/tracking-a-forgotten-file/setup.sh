@@ -1,79 +1,75 @@
-#!/bin/bash
 
-set -e
+#!/bin/bash
+set -euo pipefail
+
+echo "=== Setting up Track a Forgotten File ==="
 
 cd /workspace
 
-# =========================================
-# RESET WORKSPACE
-# =========================================
-
+# Remove all previous workspace contents, including Git metadata.
 find /workspace -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 
-# =========================================
-# GIT IDENTITY
-# =========================================
+# Initialize a fresh repository on main.
+git init -b main
 
-git config --global user.name "Student"
-git config --global user.email "student@example.com"
+# Configure identity locally for this repository.
+git config user.name "Student"
+git config user.email "student@example.com"
 
-# =========================================
-# INITIAL PROJECT FILE
-# =========================================
+# Verify repository initialization.
+if [ ! -f .git/HEAD ]; then
+    echo "ERROR: Git repository initialization failed."
+    exit 1
+fi
 
-cat > utils.py <<'EOF'
-def calculate_total(price, quantity):
-    # BUG FIX:
-    # Negative quantities should not be accepted.
-    #
-    # Add a check that raises:
-    # ValueError("quantity cannot be negative")
-    return price * quantity
+# Create the initial project file.
+cat > README.md <<'EOF'
+# Sample Project
 
-
-def format_name(name):
-    # FORMATTING CLEANUP:
-    # Strip surrounding whitespace and convert
-    # the returned name to title case.
-    return name.strip()
-
-
-# HELPER FUNCTION:
-# Add a function named is_even(value).
-#
-# It should return True when value is even
-# and False when value is odd.
+A small project used to practise everyday Git workflows.
 EOF
 
-# =========================================
-# INITIAL REPOSITORY
-# =========================================
+# Commit the initial project state.
+git add README.md
+git commit -m "Initial project setup"
 
-git init -b main
-git add utils.py
-git commit -m "Initial repository state"
+# Create a file deliberately excluded from version control.
+cat > project-notes.txt <<'EOF'
+Project notes
+=============
 
-# =========================================
-# LEARNER INSTRUCTIONS
-# =========================================
+- Review the onboarding flow.
+- Document the local development steps.
+- Confirm the release checklist with the team.
+EOF
+
+# Verify the intended starting state.
+if ! git ls-files --error-unmatch README.md >/dev/null 2>&1; then
+    echo "ERROR: README.md is not tracked."
+    exit 1
+fi
+
+if git ls-files --error-unmatch project-notes.txt >/dev/null 2>&1; then
+    echo "ERROR: project-notes.txt should be untracked."
+    exit 1
+fi
+
+if [ -z "$(git status --porcelain)" ]; then
+    echo "ERROR: Expected an untracked file, but working tree is clean."
+    exit 1
+fi
 
 echo ""
 echo "========================================="
-echo "COMMIT HISTORY CHALLENGE"
+echo "TRACK A FORGOTTEN FILE - SETUP COMPLETE"
 echo "========================================="
+echo "Branch: $(git branch --show-current)"
+echo "Initial commit: $(git log -1 --oneline)"
 echo ""
-echo "Three independent changes are described"
-echo "inside utils.py."
+echo "Expected learner task:"
+echo "  1. Discover project-notes.txt"
+echo "  2. Stage it"
+echo "  3. Commit it with a meaningful message"
+echo "  4. Finish with a clean working tree"
 echo ""
-echo "Create three separate commits:"
-echo ""
-echo "  1. Fix the quantity bug."
-echo "  2. Add the is_even helper."
-echo "  3. Clean up name formatting."
-echo ""
-echo "Keep each logical change isolated in its"
-echo "own commit and finish with a clean tree."
-echo ""
-echo "Start by examining the existing file."
-echo "========================================="
-echo ""
+git status
