@@ -35,7 +35,7 @@ https://github.com/user-attachments/assets/fa43cb58-5ff4-4c03-a75f-089e4389acde
 
 ## Features
 
-- **Interactive terminal:** Practise real Git commands directly in the browser.
+- **Interactive terminal:** Practice real Git commands directly in the browser.
 - **Isolated workspaces:** Each session gets its own Docker sandbox.
 - **Scenario library:** Explore exercises covering different Git concepts and workflows.
 - **Guided learning:** Follow objectives and use hints when needed.
@@ -231,7 +231,7 @@ The deployment workflow:
 
 The `main` branch is protected by repository rules requiring pull requests and successful CI checks.
 
-Production deployment requires an explicit approval.
+Production deployment requires explicit approval.
 
 ## Contributing
 

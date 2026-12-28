@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Security fixes are made against the latest default branch.
+Security fixes target the latest default branch.
 
 ## Reporting a Vulnerability
 
