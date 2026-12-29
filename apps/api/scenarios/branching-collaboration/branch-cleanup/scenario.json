@@ -25,9 +25,9 @@
     }
   ],
   "hints": [
-    "There are two kinds of branches here: active work that must be preserved, and old work that has already been merged. First identify which branch contains the unfinished login fixes and give it a clearer name.",
-    "After renaming the active branch, inspect its history. The two login-fix commits should still be attached to the renamed branch — renaming a branch should not change the commits it points to.",
-    "The signup feature was already merged into main before you started. Once you are on main, remove only the old signup branch. Leave the active login-fix branch intact."
+    "There are two kinds of branches here: active work that must be kept, and old work that has already been merged. First find the branch with the unfinished login fixes and give it a clearer name.",
+    "After renaming the active branch, inspect its history. The two login-fix commits should still be on the renamed branch. Renaming a branch should not change the commits it points to.",
+    "The signup feature was already merged into main before you started. Once you are on main, delete only the old signup branch. Leave the active login-fix branch as it is."
   ],
   "alex": {
     "intro": {

@@ -24,9 +24,9 @@
     }
   ],
   "hints": [
-    "The option that includes untracked files is important here. A normal git stash does not save them.",
+    "Make sure your stash includes untracked files. A regular git stash does not save untracked files, so use the option that includes them.",
     "Use a descriptive stash message and inspect the stash list before restoring anything.",
-    "Applying a stash keeps its entry in the stash list; popping it removes the entry after a successful application."
+    "Applying a stash keeps it in the stash list. Popping a stash removes it from the list after it is applied successfully."
   ],
   "alex": {
     "intro": {
