@@ -3,7 +3,7 @@
   "title": "Undoing a Bad Commit Safely",
   "difficulty": "Beginner",
   "category": "history-recovery",
-  "description": "Safely undo a breaking commit on shared main without rewriting history.",
+  "description": "A commit on shared main broke the project. Undo that change safely so the code works again, without rewriting history or erasing the original commit.",
   "estimatedTime": "7 min",
   "objective": "Safely reverse the breaking change on shared main while preserving the original commit in history and restoring the application to its previous working state.",
   "whatToDo": [

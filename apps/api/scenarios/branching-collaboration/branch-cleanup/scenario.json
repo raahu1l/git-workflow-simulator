@@ -3,7 +3,7 @@
   "title": "Clean Up Before Release",
   "difficulty": "Beginner",
   "category": "branching-collaboration",
-  "description": "Release preparation is underway. Preserve the active login-fix work while cleaning up a stale branch that has already been merged into main.",
+  "description": "The team is preparing a release. Keep the active login-fix work safe while giving its branch a clearer name, and remove the old signup branch that is already merged into main.",
   "estimatedTime": "7 min",
   "objective": "Rename the active login-fix branch without losing its work, then remove the already-merged signup branch.",
   "whatToDo": [

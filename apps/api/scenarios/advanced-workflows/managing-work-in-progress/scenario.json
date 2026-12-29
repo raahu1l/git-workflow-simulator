@@ -2,7 +2,7 @@
   "id": "managing-work-in-progress",
   "title": "Managing Work in Progress with Git Stash",
   "category": "advanced-workflows",
-  "description": "Preserve unfinished work, switch branches, inspect saved stashes, and restore the correct changes.",
+  "description": "You have unfinished work on one branch but need to switch to another. Save your changes with git stash, inspect the saved stashes, then come back and restore the right one.",
   "estimatedTime": "8 min",
   "objective": "Safely stash staged, unstaged, and untracked changes, switch to main and back, then restore the correct stash while keeping its saved entry.",
   "whatToDo": [

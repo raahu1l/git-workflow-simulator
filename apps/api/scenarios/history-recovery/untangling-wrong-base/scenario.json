@@ -3,7 +3,7 @@
   "title": "Untangling a Branch From the Wrong Base",
   "difficulty": "Intermediate",
   "category": "history-recovery",
-  "description": "Amit's reporting branch was created before main moved forward, so unrelated main changes now appear in its diff.",
+  "description": "Amit started the reporting branch before main received new commits, so unrelated changes from main appear in its diff. Bring the reporting branch up to date with main so only its own changes remain.",
   "estimatedTime": "8 min",
   "objective": "Bring feature/reporting up to date with main while keeping its reporting work intact.",
   "whatToDo": [
