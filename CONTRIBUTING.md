@@ -19,7 +19,7 @@ npm ci
 docker build -t git-sandbox docker
 ```
 
-Create local environment files using:
+Create local environment files from the examples:
 - `apps/api/.env.example`
 - `apps/web/.env.example`
 
