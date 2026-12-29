@@ -3,7 +3,7 @@
   "title": "Rescuing a Rebase Gone Wrong",
   "difficulty": "medium",
   "category": "advanced-workflows",
-  "description": "Recover safely from a rebase conflict by aborting or completing the rebase.",
+  "description": "A rebase stopped partway because of a conflict. Learn how to get the repository back to a clean working state by either aborting the rebase or resolving the conflict and continuing it.",
   "estimatedTime": "7 min",
   "objective": "Recover from the interrupted rebase and leave the repository in a clean, valid state.",
   "whatToDo": [
