@@ -22,8 +22,8 @@
   ],
   "hints": [
     "Inspect the recent commit history and the changes introduced by the latest commit. Identify which commit caused the problem.",
-    "Because main is shared, the original commit should remain in history. Think about the Git operation designed to reverse a commit while preserving its history.",
-    "After reversing the change, verify that the original commit is still in main's history and that the application has returned to its previous working state."
+    "Because main is shared, the original commit should stay in history. Think about the Git operation that reverses a commit while keeping it in history.",
+    "After you reverse the change, verify that the original commit is still in main's history and that the application works as it did before."
   ],
   "alex": {
     "intro": {

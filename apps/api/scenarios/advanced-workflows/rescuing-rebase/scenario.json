@@ -21,8 +21,8 @@
     }
   ],
   "hints": [
-    "A rebase in progress can always be safely stopped and reversed if you'd rather start over.",
-    "If you want to continue, resolve the conflict, stage the resolved file, and let Git continue the rebase."
+    "If you would rather start over, you can safely stop and reverse a rebase that is in progress.",
+    "If you want to continue instead, resolve the conflict, stage the resolved file, and let Git continue the rebase."
   ],
   "alex": {
     "intro": {

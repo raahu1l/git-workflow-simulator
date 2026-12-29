@@ -29,9 +29,9 @@
     }
   ],
   "hints": [
-    "Deleting a branch removes the branch name, not necessarily the commits it pointed to. Think about where Git records previous reference positions.",
-    "Look at Git's recent reference and HEAD movements. Find the latest commit that belonged to feature/payment-validation.",
-    "Once you identify that commit, use it to recreate the branch. Then verify its history before merging the recovered work into main."
+    "Deleting a branch removes the branch name, but not always the commits it pointed to. Think about where Git keeps a record of where branches and HEAD used to point.",
+    "Look at where Git's HEAD and branch references have pointed recently. Find the latest commit that belonged to feature/payment-validation.",
+    "Once you find that commit, use it to recreate the branch. Then verify its history before merging the recovered work into main."
   ],
   "alex": {
     "intro": {

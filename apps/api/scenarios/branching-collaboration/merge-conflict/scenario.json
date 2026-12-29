@@ -24,9 +24,9 @@
 ],
 
   "hints": [
-    "The feature and master branches changed the same line in README.md. Begin by bringing the feature branch into the branch that should receive the work.",
-    "Git will mark the conflicting part of README.md so you can decide which final content should remain. Resolve that section and make sure the conflict markers are gone.",
-    "After resolving the file, tell Git that the conflict is resolved and finish the merge. Before checking the solution, make sure the repository has no unfinished merge state or pending changes."
+    "The feature and master branches changed the same line in README.md. Start by merging the feature branch into the branch that should receive the work.",
+    "Git will mark the conflicting part of README.md so you can decide what the final content should be. Fix that section and make sure the conflict markers are gone.",
+    "After fixing the file, tell Git that the conflict is resolved and finish the merge. Before checking the solution, make sure the repository has no unfinished merge state or pending changes."
   ],
 
   "alex": {
