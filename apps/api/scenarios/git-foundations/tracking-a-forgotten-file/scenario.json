@@ -9,11 +9,11 @@
   "whatToDo": [
     {
       "id": "findForgottenFile",
-      "text": "Inspect the repository and identify the untracked project-notes.txt file."
+      "text": "Check the repository to find project-notes.txt, which Git is not tracking yet."
     },
     {
       "id": "stageFile",
-      "text": "Stage project-notes.txt so Git will include it in the next commit."
+      "text": "Add project-notes.txt to Git's staging area so it is ready for the next commit."
     },
     {
       "id": "createCommit",
